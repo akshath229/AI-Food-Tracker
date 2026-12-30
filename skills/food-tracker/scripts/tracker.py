@@ -3,6 +3,7 @@
 
 Needs Python 3.8+ and openpyxl (pip install openpyxl).
 
+  tracker.py FILE create [--kcal 2000] [--protein 120]
   tracker.py FILE foods [SEARCH]
   tracker.py FILE add-food NAME --serving "1 pack (40g)" --kcal 152 --protein 4.8 --carbs 26 --fat 3 --fiber 4 --source Label
   tracker.py FILE log NAME --meal Snack --servings 1 [--date YYYY-MM-DD] [--notes TEXT]
@@ -125,9 +126,12 @@ def show_day(wb, day):
         print(f"  {row[2]}: {row[3]} x {row[4]:g} = {vals[0]:.0f} kcal, {vals[1]:.1f} g protein")
     s, t = wb["Daily Summary"], wb["Settings"]
     print("Eaten: {:.0f} kcal, protein {:.1f} g, carbs {:.1f} g, fat {:.1f} g, fiber {:.1f} g".format(*totals))
-    k, g = t["B2"].value - totals[0], t["B3"].value - totals[1]
-    print(f"Calories: {abs(k):.0f} kcal {'left' if k >= 0 else 'over target'}")
-    print(f"Protein: {abs(g):.1f} g {'left' if g >= 0 else 'over target'}")
+    if t["B2"].value is not None:
+        k = t["B2"].value - totals[0]
+        print(f"Calories: {abs(k):.0f} kcal {'left' if k >= 0 else 'over target'}")
+    if t["B3"].value is not None:
+        g = t["B3"].value - totals[1]
+        print(f"Protein: {abs(g):.1f} g {'left' if g >= 0 else 'over target'}")
     r = summary_row(s, day, False)
     burned, steps = (s.cell(r, 4).value, s.cell(r, 6).value) if r else (None, None)
     if steps is not None:
@@ -139,6 +143,29 @@ def show_day(wb, day):
     elif totals[0]:
         net = burned - totals[0]
         print(f"Burned: {burned:.0f} kcal, {'deficit' if net >= 0 else 'surplus'} {abs(net):.0f} kcal")
+
+
+def create(path, kcal, protein):
+    if os.path.exists(path):
+        sys.exit(f"{path} already exists. Nothing was changed.")
+    if not path.lower().endswith(".xlsx"):
+        sys.exit("The file name must end in .xlsx.")
+    if not os.path.isdir(os.path.dirname(os.path.abspath(path))):
+        sys.exit("That folder does not exist.")
+    src = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "food-tracker-template.xlsx")
+    wb = openpyxl.load_workbook(src)
+    for tab, cols in (("Daily Log", (1, 3, 4, 5, 11)), ("Daily Summary", (1, 4, 6)), ("Food Database", range(1, 9))):
+        ws = wb[tab]
+        for r in range(2, ws.max_row + 1):
+            for c in cols:
+                ws.cell(r, c).value = None
+    t = wb["Settings"]
+    t["B2"].value, t["B3"].value, t["C2"].value, t["C3"].value = kcal, protein, None, None
+    for r in range(4, t.max_row + 1):
+        if str(t.cell(r, 1).value or "").startswith("2. "):
+            t.cell(r, 1).value = "2. This sheet starts empty. Foods are added as you log them."
+    save(wb, path)
+    print(f"Created {os.path.abspath(path)}")
 
 
 def main():
@@ -159,8 +186,11 @@ def main():
     a = sub.add_parser("day"); a.add_argument("--date", type=day_arg, default=dt.date.today())
     a = sub.add_parser("targets"); a.add_argument("--kcal", type=positive, required=True); a.add_argument("--protein", type=positive, required=True)
     sub.add_parser("clear-samples")
+    a = sub.add_parser("create"); a.add_argument("--kcal", type=positive); a.add_argument("--protein", type=positive)
     o = p.parse_args()
 
+    if o.cmd == "create":
+        return create(o.file, o.kcal, o.protein)
     if not os.path.isfile(o.file):
         sys.exit(f"File not found: {o.file}")
     wb = openpyxl.load_workbook(o.file)

@@ -1,10 +1,19 @@
-# AI Food Tracker
+# AI Food Tracker: not an app, just a prompt
 
-Send a photo of your meal or a nutrition label to the AI you already use, and it fills in your own spreadsheet.
+Paste one prompt into the AI you already use. It builds your own food tracker sheet, then fills it in from your food photos.
 
-![Animated illustration: the agent name on a phone rolls from Claude to ChatGPT, Gemini and Copilot while meal, label and activity photos fill in the same food tracker sheet](demo/demo.gif)
+![Not an app, just a prompt. Animated illustration: the agent name on a phone rolls from Claude to ChatGPT, Gemini and Copilot while meal, label and activity photos fill in the same food tracker sheet](demo/demo.gif)
 
-There is no new app, no extra subscription and nothing to download. You need an AI that can read images and create files, in your Drive or on your device. Your AI plan's usage limits still apply.
+## This is not an app
+
+| | A food tracker app | This prompt |
+|---|---|---|
+| **Install** | An app on your phone | No app. Some AIs need a quick setup step |
+| **Account** | Often a new one | The AI account you already have |
+| **Your data** | Usually kept in the app | In your own Google Sheet or Excel file |
+| **Changes** | Whatever the app allows | Edit the prompt or the sheet yourself |
+
+You need an AI that can read images and create files, in your Drive or on your device. Your AI plan's usage limits still apply.
 
 ## Quick start
 
@@ -146,7 +155,7 @@ Do not suggest crash diets, very low targets or skipping meals to "fix" a day. I
 
 The same prompt is in [`prompt.md`](prompt.md).
 
-## What it does
+## What the prompt does
 
 - **Meal photo:** estimates each food and logs it.
 - **Nutrition label photo:** reads the numbers and saves the food, so next time you only say its name.
@@ -213,6 +222,7 @@ Download [`template/food-tracker-template.xlsx`](template/food-tracker-template.
 
 ## Good to know
 
+- This is not an app, so there are no reminders, no barcode scanner and no sync of its own. It works when you message your AI.
 - Photo estimates can be well off, especially for oil and portion size. Labels are much more reliable.
 - "Not in database" means the food name does not match your list, so it is not counted yet.
 - Calories burned should be the full day's total, not only the workout.

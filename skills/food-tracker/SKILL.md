@@ -1,6 +1,6 @@
 ---
 name: food-tracker
-description: Logs meals, nutrition labels, calories burned and steps to the user's AI Food Tracker spreadsheet, in Google Sheets or a local or attached Excel file. Use when they send a photo of food or a nutrition label, a workout or step app screenshot, or say what they ate and want it tracked.
+description: Logs meals, nutrition labels, calories burned and steps to the user's AI Food Tracker spreadsheet, in Google Sheets or a local or attached Excel file. Use when they send a photo of food or a nutrition label, a workout or step app screenshot, say what they ate and want it tracked, or ask to set up a food tracker.
 ---
 
 # Food tracker
@@ -11,7 +11,16 @@ Turn photos and short messages into rows in the user's food tracker sheet.
 
 - **Google Sheets:** use the sheet they linked, through whatever Google Sheets or Drive tool you have. If it is off, ask them to turn it on. Edit that sheet; do not create a new one.
 - **Excel file on this device, in a synced folder, or attached:** use `scripts/tracker.py` in this skill's folder (see below). If the file was attached, send the updated file back and remind them to use it next time.
-- **No sheet yet:** copy `assets/food-tracker-template.xlsx` to where they want it, ask for their calorie and protein targets, then run `targets` and `clear-samples`.
+- **No sheet yet:** see "Create a new one".
+
+## Create a new one
+
+Ask two things in one short message, then wait: where to create it (Google Drive, OneDrive, a folder on this device, or somewhere else), and their daily calorie and protein targets, which they can skip. Offer only places you can really create and edit files in right now.
+
+- **On this device, or as a file to download:** run `python scripts/tracker.py FILE create`, adding `--kcal` and `--protein` if they gave targets.
+- **Google Sheets or another online spreadsheet:** follow `references/new-sheet.md`.
+
+The new sheet starts empty. Read it back, give them the link or location, and ask for their first meal. If you cannot create it where they chose, say so and offer another place. Do not pick targets for them.
 
 ## Local Excel files
 
@@ -42,7 +51,7 @@ Nutrition in Food Database is always for one serving. Daily Log multiplies it by
 
 ## Rules for every write
 
-1. Read the tab first. Write to the first row where column A is empty. Do not use an "append row" action: formulas are filled far down the tab, so an append lands below them.
+1. Read the tab first. Write to the first row where column A is empty. Do not use an "append row" action, because some sheets have formulas filled far down the tab. If the row has no formulas, add them from `references/new-sheet.md`.
 2. Never overwrite a formula cell.
 3. Write dates as real dates (YYYY-MM-DD), not text. Use the user's local date. If they say "yesterday", work it out.
 4. Meal is one of Breakfast, Lunch, Dinner or Snack.
